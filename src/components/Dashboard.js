@@ -14,7 +14,7 @@ import { useUser } from "../context/UserContext";
 import { clearAuth } from "../utils/auth";
 
 export default function Dashboard() {
-  const { header, greeting, taste, banner, popular } = dashboardContent;
+  const { header, greeting, taste, banner } = dashboardContent;
 
   const scrollRef = useRef(null);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
@@ -109,6 +109,7 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+
 
         <section>
           <div className="flex justify-between items-center mb-3">
