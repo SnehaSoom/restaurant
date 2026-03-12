@@ -122,23 +122,8 @@ export default function OtpVerification({ phone, onSuccess, onBack }) {
         token: token,
       };
       localStorage.setItem("user_data", JSON.stringify(userDataToSave));
-
       setUser({ ...otpData.data });
-
-      const restRes = await fetch(
-        "https://staging.fastor.ai/v1/m/restaurant?city_id=118&&",
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      const restData = await restRes.json();
-      onSuccess(token, restData);
-    } catch (err) {
+} catch (err) {
       setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);

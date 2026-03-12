@@ -13,6 +13,7 @@ const dashboardContent = {
 
   taste: {
     title: "Your taste",
+    subtitle: "see all",
     items: [
       {
         id: 1,
@@ -44,7 +45,7 @@ const dashboardContent = {
   banner: {
     image: "/images/banners/veggie-banner.jpg",
     alt: "Veggie friendly eateries",
-    text: "Veggie friendly eateries",
+    text: "VEGGIE FRIENDLY EATERIES",
     buttonText: "TRY NOW",
   },
 
