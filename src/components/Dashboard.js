@@ -14,7 +14,7 @@ import { useUser } from "../context/UserContext";
 import { clearAuth } from "../utils/auth";
 
 export default function Dashboard() {
-  const { header, greeting, taste, banner } = dashboardContent;
+  const { header, greeting, taste, banner, popular } = dashboardContent;
 
   const scrollRef = useRef(null);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
@@ -23,7 +23,7 @@ export default function Dashboard() {
   const { user, setUser } = useUser();
 
   useEffect(() => {
-    fetch("https://staging.fastor.ai/v1/m/restaurant?city_id=118")
+    fetch("https://staging.fastor.ai/v1/m/restaurant")
       .then((res) => res.json())
       .then((data) => {
         console.log("API RESPONSE:", data);
@@ -110,7 +110,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* TASTE SECTION */}
         <section>
           <div className="flex justify-between items-center mb-3">
             <h2 className="text-base font-semibold">{taste.title}</h2>
@@ -161,7 +160,6 @@ export default function Dashboard() {
           </div>
         </section>
 
-        {/* BANNER */}
         <div className="relative">
           <img
             src={banner.image}
@@ -180,8 +178,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* POPULAR RESTAURANTS */}
-        <section>
+                <section>
           <h2 className="text-base font-semibold mb-2">Popular Restaurants</h2>
 
           <div
@@ -199,13 +196,14 @@ export default function Dashboard() {
                     src={p.logo}
                     alt={p.restaurant_name}
                     className="w-14 h-14 object-cover rounded flex-shrink-0"
+                    onError={(e) => (e.target.src = "https://placehold.co/300x300?text=No+Image")}
                   />
 
                   <div className="flex-1 min-w-0">
                     <h3 className="font-medium text-sm truncate">
                       {p.restaurant_name}
                     </h3>
-
+                    <p className="text-xs text-gray-500 truncate">{p.type || '-'}</p>
                     <p className="text-xs text-gray-500 truncate">
                       {p.address_complete !== "null"
                         ? p.address_complete
@@ -220,7 +218,7 @@ export default function Dashboard() {
                     </div>
 
                     <p className="text-green-600">
-                      {p.cost_for_two ? `₹${p.cost_for_two}` : ""}
+                      {p.cost_for_two ? `₹${p.cost_for_two}` : "--"}
                     </p>
                   </div>
                 </div>

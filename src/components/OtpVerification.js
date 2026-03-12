@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import { IoChevronBack } from 'react-icons/io5';
 import otpContent from "../constants/otpContent";
 import { useUser } from "../context/UserContext";
 import { saveToCookie } from "../utils/auth";
@@ -48,6 +49,42 @@ export default function OtpVerification({ phone, onSuccess, onBack }) {
         newDigits[idx] = "";
         setDigits(newDigits);
       }
+    }
+  };
+
+  const handleResend = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const form = new URLSearchParams();
+      form.append("phone", phone);
+      form.append("dial_code", "+91");
+
+      const res = await fetch(
+        "https://staging.fastor.ai/v1/pwa/user/register",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: form.toString(),
+        },
+      );
+
+      const data = await res.json();
+
+      if (res.status === 200 && data.status === "Success") {
+        setDigits(["", "", "", "", "", ""]);
+        setAttempts(0);
+        setBlocked(false);
+        setBlockTimer(0);
+        setError(null);
+        inputsRef.current[0]?.focus();
+      } else {
+        setError(data.message || "Failed to resend OTP. Please try again.");
+      }
+    } catch (err) {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -122,8 +159,23 @@ export default function OtpVerification({ phone, onSuccess, onBack }) {
         token: token,
       };
       localStorage.setItem("user_data", JSON.stringify(userDataToSave));
+
       setUser({ ...otpData.data });
-} catch (err) {
+
+      const restRes = await fetch(
+        "https://staging.fastor.ai/v1/m/restaurant?city_id=118&&",
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const restData = await restRes.json();
+      onSuccess(token, restData);
+    } catch (err) {
       setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -132,7 +184,14 @@ export default function OtpVerification({ phone, onSuccess, onBack }) {
 
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-      <div className="w-[390px] min-h-screen bg-white flex flex-col items-center justify-center px-4 shadow-xl">
+      
+      <div className="w-[390px] min-h-screen bg-white flex flex-col items-center justify-center px-4 shadow-xl" style={{ position: "relative" }}>
+        <button
+          onClick={onBack}
+          className="absolute top-4 left-4 bg-white p-2 rounded-lg  shadow-md"
+        >
+          <IoChevronBack size={20} />
+      </button>
         <h1 className="text-2xl font-bold mb-2">{otpContent.title}</h1>
         <p className="text-sm text-gray-500 mb-6">{otpContent.subtitle}</p>
 
@@ -186,7 +245,8 @@ export default function OtpVerification({ phone, onSuccess, onBack }) {
           <button
             type="button"
             className="text-blue-800 text-sm font-medium hover:text-blue-600"
-            onClick={() => onBack()}
+            onClick={handleResend}
+            disabled={loading || blocked}
           >
             {otpContent.resendButtonText}
           </button>
