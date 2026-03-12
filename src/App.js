@@ -27,7 +27,7 @@ function App() {
     } else {
       setPage('login');
     }
-  }, []);
+  }, [setUser]);
 
   const handleLogin = (num) => {
     setPhone(num);
